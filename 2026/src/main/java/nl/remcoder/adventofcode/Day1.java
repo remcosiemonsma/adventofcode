@@ -12,22 +12,20 @@ public class Day1 implements AdventOfCodeSolution<Integer> {
     @Override
     public Integer handlePart1(Stream<String> input) {
         return input.gather(Gatherer.<String, Map<String, Integer>, Integer>of(HashMap::new, (state, element, _) -> {
-                    state.merge(element, 1, Math::addExact);
+                    state.merge(element, 1, Integer::sum);
                     return true;
                 }, (stringIntegerMap, stringIntegerMap2) -> {
                     for (var key : stringIntegerMap2.keySet()) {
-                        stringIntegerMap.merge(key, stringIntegerMap2.get(key), Math::addExact);
+                        stringIntegerMap.merge(key, stringIntegerMap2.get(key), Integer::sum);
                     }
                     return stringIntegerMap;
-                }, (stringIntegerMap, downstream) -> {
-                    stringIntegerMap.entrySet()
-                            .stream()
-                            .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
-                            .limit(3)
-                            .map(Map.Entry::getKey)
-                            .mapToInt(Integer::parseInt)
-                            .forEach(downstream::push);
-                }))
+                }, (stringIntegerMap, downstream) -> stringIntegerMap.entrySet()
+                        .stream()
+                        .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                        .limit(3)
+                        .map(Map.Entry::getKey)
+                        .mapToInt(Integer::parseInt)
+                        .forEach(downstream::push)))
                 .reduce(Math::multiplyExact)
                 .orElseThrow(() -> new AssertionError("Eek!"));
     }
@@ -35,22 +33,20 @@ public class Day1 implements AdventOfCodeSolution<Integer> {
     @Override
     public Integer handlePart2(Stream<String> input) {
         return input.gather(Gatherer.<String, Map<String, Integer>, Integer>of(HashMap::new, (state, element, _) -> {
-                    state.merge(element, 1, Math::addExact);
+                    state.merge(element, 1, Integer::sum);
                     return true;
                 }, (stringIntegerMap, stringIntegerMap2) -> {
                     for (var key : stringIntegerMap2.keySet()) {
-                        stringIntegerMap.merge(key, stringIntegerMap2.get(key), Math::addExact);
+                        stringIntegerMap.merge(key, stringIntegerMap2.get(key), Integer::sum);
                     }
                     return stringIntegerMap;
-                }, (stringIntegerMap, downstream) -> {
-                    stringIntegerMap.entrySet()
-                            .stream()
-                            .sorted(Map.Entry.comparingByValue())
-                            .limit(3)
-                            .map(Map.Entry::getKey)
-                            .mapToInt(Integer::parseInt)
-                            .forEach(downstream::push);
-                }))
+                }, (stringIntegerMap, downstream) -> stringIntegerMap.entrySet()
+                        .stream()
+                        .sorted(Map.Entry.comparingByValue())
+                        .limit(3)
+                        .map(Map.Entry::getKey)
+                        .mapToInt(Integer::parseInt)
+                        .forEach(downstream::push)))
                 .reduce(Math::multiplyExact)
                 .orElseThrow(() -> new AssertionError("Eek!"));
     }

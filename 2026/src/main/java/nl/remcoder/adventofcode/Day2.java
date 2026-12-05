@@ -38,13 +38,13 @@ public class Day2 implements AdventOfCodeSolution<Integer> {
                 .map(this::charToPosition)
                 .boxed()
                 .gather(Gatherer.<Integer, Map<Integer, Integer>, Integer>of(HashMap::new, (state, element, _) -> {
-                    state.merge(element, 1, Math::addExact);
+                    state.merge(element, 1, Integer::sum);
                             return true;
                         }
 
                         , (map1, map2) -> {
                             for (var key : map2.keySet()) {
-                                map1.merge(key, map2.get(key), Math::addExact);
+                                map1.merge(key, map2.get(key), Integer::sum);
                             }
                             return map1;
                         }, (map, downstream) -> {
