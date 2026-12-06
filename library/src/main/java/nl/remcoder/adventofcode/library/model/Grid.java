@@ -1,5 +1,6 @@
 package nl.remcoder.adventofcode.library.model;
 
+import java.lang.reflect.Array;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -197,5 +198,20 @@ public class Grid<T> {
 
     public Collection<T> values() {
         return values.values();
+    }
+
+    @SuppressWarnings("unchecked")
+    public T[][] toArray(Class<T> type) {
+        var height = endy - starty + 1;
+        var width = endx - startx + 1;
+        var result = (T[][]) Array.newInstance(type, height, width);
+
+        values.forEach((coordinate, value) -> {
+            if (isCoordinateInGrid(coordinate)) {
+                result[coordinate.y() - starty][coordinate.x() - startx] = value;
+            }
+        });
+
+        return result;
     }
 }
