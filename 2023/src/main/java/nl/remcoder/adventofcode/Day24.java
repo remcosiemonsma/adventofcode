@@ -3,10 +3,10 @@ package nl.remcoder.adventofcode;
 import nl.remcoder.adventofcode.library.AdventOfCodeSolution;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.math.MathContext;
+import java.util.Optional;
 import java.util.stream.Stream;
-
-import com.microsoft.z3.*;
 
 public class Day24 implements AdventOfCodeSolution<Long> {
     private long minIntersectionPoint;
@@ -44,55 +44,148 @@ public class Day24 implements AdventOfCodeSolution<Long> {
         var hailStones = input.map(this::mapHailStone)
                               .toList();
 
-        try (var ctx = new Context()) {
-            var solver = ctx.mkSolver();
+        //Three hailstones are enough to pin down the rock, but an unlucky trio (parallel paths for instance) gives no
+        //unique answer, in that case just try the next trio.
+        for (var i = 0; i + 2 < hailStones.size(); i++) {
+            var rock = findRock(hailStones.get(i), hailStones.get(i + 1), hailStones.get(i + 2));
+            if (rock.isPresent()) {
+                var position = rock.get();
+                return position[0].add(position[1]).add(position[2]).longValueExact();
+            }
+        }
 
-            // Coordinates of the stone
-            var x = ctx.mkIntConst("x");
-            var y = ctx.mkIntConst("y");
-            var z = ctx.mkIntConst("z");
+        throw new AssertionError("Eek!");
+    }
 
-            // Velocity of the stone
-            var vx = ctx.mkIntConst("vx");
-            var vy = ctx.mkIntConst("vy");
-            var vz = ctx.mkIntConst("vz");
+    /**
+     * Finds the rock (position P, velocity V) that hits all three hailstones.
+     * <p>
+     * The rock hits hailstone i (position p, velocity v) at time t when P + t * V = p + t * v, or rewritten:
+     * P - p = -t * (V - v). So (P - p) and (V - v) point along the same line, which means their cross product is 0:
+     * <pre>(P - p) x (V - v) = 0   ->   P x V - P x v - p x V + p x v = 0</pre>
+     * The only part where two unknowns are multiplied is P x V, and that part is the same for every hailstone. So
+     * subtracting the equation of hailstone j from the one of hailstone i removes it:
+     * <pre>P x (vi - vj) + (pi - pj) x V = pi x vi - pj x vj</pre>
+     * Every pair of hailstones gives 3 of these plain linear equations (one per axis). Two pairs give 6 equations
+     * for the 6 unknowns Px, Py, Pz, Vx, Vy, Vz, which can be solved by elimination.
+     *
+     * @return the first six values of the solution are Px, Py, Pz, Vx, Vy, Vz, empty when these hailstones do not
+     * lead to exactly one whole numbered rock
+     */
+    private Optional<BigInteger[]> findRock(HailStone first, HailStone second, HailStone third) {
+        var equations = new BigInteger[6][];
 
-            for (var i = 0; i < 3; i++) {
-                var t = ctx.mkIntConst("t" + i); // time for the stone to reach the hail
-                var hailstone = hailStones.get(i);
+        System.arraycopy(createEquations(first, second), 0, equations, 0, 3);
+        System.arraycopy(createEquations(first, third), 0, equations, 3, 3);
 
-                var px = ctx.mkInt(hailstone.x());
-                var py = ctx.mkInt(hailstone.y());
-                var pz = ctx.mkInt(hailstone.z());
+        return solve(equations);
+    }
 
-                var pvx = ctx.mkInt(hailstone.vx());
-                var pvy = ctx.mkInt(hailstone.vy());
-                var pvz = ctx.mkInt(hailstone.vz());
+    /**
+     * Each equation is a row of 7 numbers: the amount of Px, Py, Pz, Vx, Vy and Vz on the left of the equals sign,
+     * followed by the number on the right of it.
+     */
+    private BigInteger[][] createEquations(HailStone a, HailStone b) {
+        var dvx = a.vx() - b.vx();
+        var dvy = a.vy() - b.vy();
+        var dvz = a.vz() - b.vz();
+        var dpx = a.x() - b.x();
+        var dpy = a.y() - b.y();
+        var dpz = a.z() - b.z();
 
-                var xLeft = ctx.mkAdd(x, ctx.mkMul(t, vx)); // x + t * vx
-                var yLeft = ctx.mkAdd(y, ctx.mkMul(t, vy)); // y + t * vy
-                var zLeft = ctx.mkAdd(z, ctx.mkMul(t, vz)); // z + t * vz
+        var crossA = cross(a);
+        var crossB = cross(b);
 
-                var xRight = ctx.mkAdd(px, ctx.mkMul(t, pvx)); // px + t * pvx
-                var yRight = ctx.mkAdd(py, ctx.mkMul(t, pvy)); // py + t * pvy
-                var zRight = ctx.mkAdd(pz, ctx.mkMul(t, pvz)); // pz + t * pvz
+        return new BigInteger[][]{
+                toRow(0, dvz, -dvy, 0, -dpz, dpy, crossA[0].subtract(crossB[0])),
+                toRow(-dvz, 0, dvx, dpz, 0, -dpx, crossA[1].subtract(crossB[1])),
+                toRow(dvy, -dvx, 0, -dpy, dpx, 0, crossA[2].subtract(crossB[2]))
+        };
+    }
 
-                solver.add(ctx.mkGe(t, ctx.mkInt(0L))); // time should always be positive - we don't want solutions for negative time
-                solver.add(ctx.mkEq(xLeft, xRight)); // x + t * vx = px + t * pvx
-                solver.add(ctx.mkEq(yLeft, yRight)); // y + t * vy = py + t * pvy
-                solver.add(ctx.mkEq(zLeft, zRight)); // z + t * vz = pz + t * pvz
+    private BigInteger[] toRow(long px, long py, long pz, long vx, long vy, long vz, BigInteger result) {
+        return new BigInteger[]{BigInteger.valueOf(px), BigInteger.valueOf(py), BigInteger.valueOf(pz),
+                                BigInteger.valueOf(vx), BigInteger.valueOf(vy), BigInteger.valueOf(vz), result};
+    }
+
+    /**
+     * The cross product of the position and the velocity of a hailstone, with BigIntegers since the positions are
+     * too large to multiply safely as longs.
+     */
+    private BigInteger[] cross(HailStone hailStone) {
+        var x = BigInteger.valueOf(hailStone.x());
+        var y = BigInteger.valueOf(hailStone.y());
+        var z = BigInteger.valueOf(hailStone.z());
+        var vx = BigInteger.valueOf(hailStone.vx());
+        var vy = BigInteger.valueOf(hailStone.vy());
+        var vz = BigInteger.valueOf(hailStone.vz());
+
+        return new BigInteger[]{y.multiply(vz).subtract(z.multiply(vy)),
+                                z.multiply(vx).subtract(x.multiply(vz)),
+                                x.multiply(vy).subtract(y.multiply(vx))};
+    }
+
+    /**
+     * Solves the equations by elimination: for every unknown pick an equation that contains it and use that one to
+     * remove the unknown from all the other equations. In the end every equation has a single unknown left.
+     * <p>
+     * To remove an unknown both rows are multiplied instead of divided, so everything stays a whole number and
+     * there are no rounding errors.
+     */
+    private Optional<BigInteger[]> solve(BigInteger[][] equations) {
+        var unknowns = equations.length;
+
+        for (var unknown = 0; unknown < unknowns; unknown++) {
+            var pivot = unknown;
+            while (pivot < unknowns && equations[pivot][unknown].signum() == 0) {
+                pivot++;
+            }
+            if (pivot == unknowns) {
+                //None of the remaining equations has this unknown, so there is no single solution
+                return Optional.empty();
             }
 
-            solver.check();
+            var pivotRow = equations[pivot];
+            equations[pivot] = equations[unknown];
+            equations[unknown] = pivotRow;
 
-            var model = solver.getModel();
-
-            var rx = model.eval(x, false);
-            var ry = model.eval(y, false);
-            var rz = model.eval(z, false);
-
-            return Long.parseLong(rx.toString()) + Long.parseLong(ry.toString()) + Long.parseLong(rz.toString());
+            for (var other = 0; other < unknowns; other++) {
+                if (other != unknown && equations[other][unknown].signum() != 0) {
+                    equations[other] = eliminate(equations[other], pivotRow, unknown);
+                }
+            }
         }
+
+        var solution = new BigInteger[unknowns];
+        for (var unknown = 0; unknown < unknowns; unknown++) {
+            var divided = equations[unknown][unknowns].divideAndRemainder(equations[unknown][unknown]);
+            if (divided[1].signum() != 0) {
+                //The rock has to start on a whole numbered position with a whole numbered velocity
+                return Optional.empty();
+            }
+            solution[unknown] = divided[0];
+        }
+
+        return Optional.of(solution);
+    }
+
+    private BigInteger[] eliminate(BigInteger[] row, BigInteger[] pivotRow, int unknown) {
+        var result = new BigInteger[row.length];
+        var divisor = BigInteger.ZERO;
+
+        for (var i = 0; i < row.length; i++) {
+            result[i] = row[i].multiply(pivotRow[unknown]).subtract(pivotRow[i].multiply(row[unknown]));
+            divisor = divisor.gcd(result[i]);
+        }
+
+        //Dividing the whole equation by what all its numbers have in common keeps the numbers small
+        if (divisor.signum() != 0) {
+            for (var i = 0; i < result.length; i++) {
+                result[i] = result[i].divide(divisor);
+            }
+        }
+
+        return result;
     }
 
     private boolean doHailStonesCollideInFuture(HailStone hailStone1, HailStone hailStone2) {
