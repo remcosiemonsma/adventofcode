@@ -119,7 +119,7 @@ public class Day23 implements AdventOfCodeSolution<Long> {
                 }
             }
             var crossroad = foundCrossroads.computeIfAbsent(nextPossibleStep, CrossRoad::new);
-            currentCrossroad.getNeighbors().put(crossroad, steps);
+            currentCrossroad.getNeighbors().merge(crossroad, steps, Math::max);
             if (nextPossibleSteps.size() > 1) {
                 buildGraph(crossroad, grid, foundCrossroads);
             }
@@ -157,7 +157,7 @@ public class Day23 implements AdventOfCodeSolution<Long> {
                 }
             }
             var crossroad = foundCrossroads.computeIfAbsent(nextPossibleStep, CrossRoad::new);
-            currentCrossroad.getNeighbors().put(crossroad, steps);
+            currentCrossroad.getNeighbors().merge(crossroad, steps, Math::max);
             if (nextPossibleSteps.size() > 1) {
                 buildGraph2(crossroad, grid, foundCrossroads);
             }

@@ -1,5 +1,7 @@
 package nl.remcoder.adventofcode.library.model;
 
+import java.util.Set;
+
 public enum Direction {
     UP,
     UPLEFT,
@@ -9,6 +11,10 @@ public enum Direction {
     DOWNRIGHT,
     RIGHT,
     UPRIGHT,;
+
+    public static Set<Direction> straightDirections() {
+        return Set.of(UP, LEFT, DOWN, RIGHT);
+    }
 
     public Direction rotateClockWise() {
         return switch (this) {

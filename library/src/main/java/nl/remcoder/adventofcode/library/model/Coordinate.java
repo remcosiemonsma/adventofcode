@@ -189,4 +189,32 @@ public record Coordinate(int x, int y) implements Comparable<Coordinate> {
                          .thenComparing(Coordinate::x)
                          .compare(this, o);
     }
+
+    /**
+     * The default record hash is linear in x and y (31 * x + y), which collides heavily when coordinates are
+     * combined in a List or Set key: the collection hash is linear too, so different combinations cancel out.
+     * Scrambling the bits here keeps those combined hashes apart.
+     * <p>
+     * The constants are borrowed from well-known hash functions; the kind of number matters, not the exact digits:
+     * <ul>
+     * <li>0x9E3779B1 is 2^32 divided by the golden ratio, rounded to a nearby prime (Knuth's multiplicative
+     * hashing). It spreads neighbouring x values far apart, so adding a small y cannot make two coordinates meet.</li>
+     * <li>0x85EBCA6B is the first multiplier of MurmurHash3's final mixing step, chosen by its authors so that
+     * flipping one input bit changes about half of the output bits.</li>
+     * <li>The shifts fold the high bits back into the low bits: a multiplication only pushes information upwards,
+     * while HashMap picks its bucket mainly from the low bits. MurmurHash3 uses 16, 13 and 16; the 15 and 13 here
+     * are in the same spirit and not specially tuned.</li>
+     * </ul>
+     * Both multipliers are odd, so no step merges two different values, and alternating multiply with xor breaks
+     * the linearity that the collection hashes would otherwise cancel out. Other large odd constants with similar
+     * shifts would work about as well.
+     */
+    @Override
+    public int hashCode() {
+        int hash = x * 0x9E3779B1 + y;
+        hash ^= hash >>> 15;
+        hash *= 0x85EBCA6B;
+        hash ^= hash >>> 13;
+        return hash;
+    }
 }
