@@ -127,7 +127,7 @@ public class Day17 implements AdventOfCodeSolution<Long> {
             states.add(state);
         }
 
-        var lastState = states.get(states.size() - 1);
+        var lastState = states.getLast();
 
         states = states.subList(0, states.size() - 1);
 
