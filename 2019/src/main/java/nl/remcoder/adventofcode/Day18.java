@@ -121,7 +121,7 @@ public class Day18 implements AdventOfCodeSolution<Integer> {
                                                                ))
                                          ));
 
-        reachableKeysForPositions.forEach((coordinate, characters) -> characters.remove('@'));
+        reachableKeysForPositions.forEach((_, characters) -> characters.remove('@'));
 
         return startPositions.stream()
                              .mapToInt(startPosition ->
@@ -225,9 +225,7 @@ public class Day18 implements AdventOfCodeSolution<Integer> {
     private Optional<Path> createPathTo(Coordinate startPosition, Coordinate targetPosition, Grid<Character> grid) {
         var start = new Step(startPosition, Set.of(), grid, new HashMap<>());
         start.setDistance(0);
-        return Dijkstra.findShortestDistance(List.of(start), node -> ((Step) node).currentPosition.equals(
-                               targetPosition))
-                       .map(node -> (Step) node)
+        return Dijkstra.findShortestDistance(List.of(start), node -> node.currentPosition.equals(targetPosition))
                        .map(step -> new Path(step.foundDoors, (int) step.getDistance()));
     }
 

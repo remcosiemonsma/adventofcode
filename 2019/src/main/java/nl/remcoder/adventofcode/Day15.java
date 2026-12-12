@@ -23,10 +23,7 @@ public class Day15 implements AdventOfCodeSolution<Integer> {
         var start = new Step(Coordinate.ORIGIN, grid, List.of(), new HashMap<>());
         start.setDistance(0);
 
-        return (int) Dijkstra.findShortestDistance(List.of(start), node -> {
-                                 var step = (Step) node;
-                                 return step.current.equals(oxygenSystem);
-                             })
+        return (int) Dijkstra.findShortestDistance(List.of(start), node -> node.current.equals(oxygenSystem))
                              .orElseThrow(() -> new AssertionError("Eek!"))
                              .getDistance();
     }
@@ -102,11 +99,8 @@ public class Day15 implements AdventOfCodeSolution<Integer> {
                     var lastNode = nodesToInvestigate.pop();
                     var start = new Step(current, grid, List.of(), new HashMap<>());
                     start.setDistance(0);
-                    var path = (Step) Dijkstra.findShortestDistance(List.of(start), node -> {
-                        var step = (Step) node;
-                        return step.current.equals(lastNode);
-                    })
-                                              .orElseThrow(() -> new AssertionError("Eek!"));
+                    var path = Dijkstra.findShortestDistance(List.of(start), node -> node.current.equals(lastNode))
+                                       .orElseThrow(() -> new AssertionError("Eek!"));
                     for (var step : path.steps) {
                         inputState.put(step);
                         outputState.take();
@@ -142,10 +136,8 @@ public class Day15 implements AdventOfCodeSolution<Integer> {
                     var lastNode = nodesToInvestigate.pop();
                     var start = new Step(current, grid, List.of(), new HashMap<>());
                     start.setDistance(0);
-                    var path = (Step) Dijkstra.findShortestDistance(List.of(start), node -> {
-                        var step = (Step) node;
-                        return step.current.equals(lastNode);
-                    }).orElseThrow(() -> new AssertionError("Eek!"));
+                    var path = Dijkstra.findShortestDistance(List.of(start), node -> node.current.equals(lastNode))
+                                       .orElseThrow(() -> new AssertionError("Eek!"));
                     for (var step : path.steps) {
                         inputState.put(step);
                         outputState.take();

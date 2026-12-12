@@ -6,8 +6,9 @@ import java.util.PriorityQueue;
 import java.util.function.Predicate;
 
 public class Dijkstra {
-    public static Optional<Node<?>> findShortestDistance(List<Node<?>> from, Predicate<Node<?>> isNodeEndstate) {
-        var toVisit = new PriorityQueue<Node<?>>();
+    public static <T extends Node<T>> Optional<T> findShortestDistance(List<? extends T> from,
+                                                                       Predicate<? super T> isNodeEndstate) {
+        var toVisit = new PriorityQueue<T>();
         toVisit.addAll(from);
 
         var iterations = 0;
@@ -32,7 +33,7 @@ public class Dijkstra {
             }
         }
 
-        System.out.println("Nothing found in %d iterations".formatted(iterations));
+        System.out.printf("Nothing found in %d iterations%n", iterations);
 
         return Optional.empty();
     }

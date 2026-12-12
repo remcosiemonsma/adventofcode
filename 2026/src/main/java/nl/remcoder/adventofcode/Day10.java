@@ -314,7 +314,7 @@ public class Day10 implements AdventOfCodeSolution<Long> {
                                      })
                                      .mapToLong(
                                              start -> Dijkstra.findShortestDistance(List.of(start),
-                                                                                    node -> ((RobotStatePart1) node).isAtShelter())
+                                                                                    RobotStatePart1::isAtShelter)
                                                               .orElseThrow(() -> new AssertionError("Eek!")).getDistance())
                                      .sum();
                     })
@@ -339,7 +339,7 @@ public class Day10 implements AdventOfCodeSolution<Long> {
                         start.setDistance(0L);
                         foundStates.put(robots, start);
 
-                        return Dijkstra.findShortestDistance(List.of(start), node -> ((RobotStatePart2) node).areAllAtShelter())
+                        return Dijkstra.findShortestDistance(List.of(start), RobotStatePart2::areAllAtShelter)
                                        .orElseThrow(() -> new AssertionError("Eek!"))
                                        .getDistance();
                     })

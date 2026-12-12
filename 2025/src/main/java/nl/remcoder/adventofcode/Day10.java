@@ -18,7 +18,7 @@ public class Day10 implements AdventOfCodeSolution<Long> {
     public Long handlePart1(Stream<String> input) {
         return input.map(this::createState)
                     .map(machine -> Dijkstra.findShortestDistance(List.of(machine),
-                                                                  node -> ((MachineState) node).isAtWantedState()))
+                                                                  MachineState::isAtWantedState))
                     .filter(Optional::isPresent)
                     .map(Optional::get)
                     .mapToLong(Node::getDistance)

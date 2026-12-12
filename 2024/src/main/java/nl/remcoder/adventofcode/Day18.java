@@ -44,7 +44,7 @@ public class Day18 implements BiAdventOfCodeSolution<Long, String> {
         var end = new Coordinate(width, height);
 
         return Dijkstra.findShortestDistance(List.of(start),
-                                             node -> ((Step) node).position().equals(end))
+                                             node -> node.position().equals(end))
                        .orElseThrow(() -> new AssertionError("Eek!")).getDistance();
     }
 
@@ -71,7 +71,7 @@ public class Day18 implements BiAdventOfCodeSolution<Long, String> {
         var nextStepToBlock = blocksToCatch;
 
         while (Dijkstra.findShortestDistance(List.of(start),
-                                             node -> ((Step) node).position().equals(end))
+                                             node -> node.position().equals(end))
                        .isPresent()) {
             nextStepToBlock++;
             var nextBlock = blocks.get(nextStepToBlock);

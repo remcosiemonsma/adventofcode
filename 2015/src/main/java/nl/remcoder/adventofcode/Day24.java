@@ -30,10 +30,7 @@ public class Day24 implements AdventOfCodeSolution<Long> {
         var start = new LoadOut(packages, Set.of(largest), largest, 1, wantedWeight, largest);
         start.setDistance(largest);
 
-        return Dijkstra.findShortestDistance(List.of(start), node -> {
-            var loadOut = (LoadOut) node;
-            return loadOut.getWeight() == wantedWeight;
-        }).orElseThrow(() -> new AssertionError("Eek!")).getDistance();
+        return Dijkstra.findShortestDistance(List.of(start), node -> node.getWeight() == wantedWeight).orElseThrow(() -> new AssertionError("Eek!")).getDistance();
     }
 
     @Override
@@ -55,10 +52,7 @@ public class Day24 implements AdventOfCodeSolution<Long> {
         var start = new LoadOut(packages, Set.of(largest), largest, 1, wantedWeight, largest);
         start.setDistance(largest);
 
-        return Dijkstra.findShortestDistance(List.of(start), node -> {
-            var loadOut = (LoadOut) node;
-            return loadOut.getWeight() == wantedWeight;
-        }).orElseThrow(() -> new AssertionError("Eek!")).getDistance();
+        return Dijkstra.findShortestDistance(List.of(start), node -> node.getWeight() == wantedWeight).orElseThrow(() -> new AssertionError("Eek!")).getDistance();
     }
 
     private class LoadOut extends Node<LoadOut> {

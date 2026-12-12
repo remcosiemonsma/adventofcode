@@ -36,7 +36,7 @@ public class Day17 implements BiAdventOfCodeSolution<String, Integer> {
 
         var end = new Coordinate(3, 3);
 
-        return ((Step) Dijkstra.findShortestDistance(List.of(start), node -> end.equals(((Step) node).position)).orElseThrow(() -> new AssertionError("Eek!"))).steps;
+        return Dijkstra.findShortestDistance(List.of(start), node -> end.equals(node.position)).orElseThrow(() -> new AssertionError("Eek!")).steps;
     }
 
     @Override

@@ -20,7 +20,7 @@ public class Day21 implements AdventOfCodeSolution<Long> {
         var start = new Game(shop, player, boss);
         start.setDistance(0);
 
-        return Dijkstra.findShortestDistance(List.of(start), (node) -> ((Game) node).isPlayerWinner())
+        return Dijkstra.findShortestDistance(List.of(start), Game::isPlayerWinner)
                        .orElseThrow(() -> new AssertionError("Eek!"))
                        .getDistance();
     }
@@ -43,7 +43,7 @@ public class Day21 implements AdventOfCodeSolution<Long> {
         nextGames.add(start);
 
         while (!nextGames.isEmpty()) {
-            Game next = nextGames.remove(0);
+            Game next = nextGames.removeFirst();
             Map<Game, Long> neighbors = next.getNeighbors();
             neighbors.forEach((game, cost) -> game.setDistance(next.getDistance() + cost));
             games.add(next);

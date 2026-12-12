@@ -40,10 +40,7 @@ public class Day17 implements AdventOfCodeSolution<Long> {
 
         startDown.setDistance(0);
 
-        return Dijkstra.findShortestDistance(List.of(startRight, startDown), node -> {
-                           StepCrucible stepCrucible = (StepCrucible) node;
-                           return stepCrucible.currentLocation.equals(destination);
-                       })
+        return Dijkstra.findShortestDistance(List.of(startRight, startDown), node -> node.currentLocation.equals(destination))
                        .orElseThrow(() -> new AssertionError("Eek!"))
                        .getDistance();
     }
@@ -75,10 +72,7 @@ public class Day17 implements AdventOfCodeSolution<Long> {
 
         startDown.setDistance(0);
 
-        return Dijkstra.findShortestDistance(List.of(startRight, startDown), node -> {
-                           StepUltraCrucible stepCrucible = (StepUltraCrucible) node;
-                           return stepCrucible.currentLocation.equals(destination) && stepCrucible.lineLength > 3;
-                       })
+        return Dijkstra.findShortestDistance(List.of(startRight, startDown), node -> node.currentLocation.equals(destination) && node.lineLength > 3)
                        .orElseThrow(() -> new AssertionError("Eek!"))
                        .getDistance();
     }

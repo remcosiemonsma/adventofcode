@@ -85,7 +85,7 @@ public class Day12 implements AdventOfCodeSolution<Long> {
                                              startingPoint, new HashMap<>(), rooms, exitPoint);
                 start.setDistance(0L);
                 Optional<Long> result =
-                        Dijkstra.findShortestDistance(List.of(start), node -> ((RoomWalkStep) node).isAtExitPoint(exitDirection))
+                        Dijkstra.findShortestDistance(List.of(start), node -> node.isAtExitPoint(exitDirection))
                                 .map(Node::getDistance)
                                 .map(aLong -> aLong - 1);
                 memo.put(memoKey, result);

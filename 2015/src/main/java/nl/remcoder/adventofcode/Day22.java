@@ -22,8 +22,7 @@ public class Day22 implements AdventOfCodeSolution<Long> {
         turn.setDistance(0);
 
         return Dijkstra.findShortestDistance(List.of(turn),
-                                             node -> ((Turn) node).isGameFinished() &&
-                                                     ((Turn) node).isPlayerAlive())
+                                             node -> node.isGameFinished() && node.isPlayerAlive())
                        .orElseThrow(() -> new AssertionError("Eek!"))
                        .getDistance();
     }
@@ -39,8 +38,7 @@ public class Day22 implements AdventOfCodeSolution<Long> {
         turn.setDistance(0);
 
         return Dijkstra.findShortestDistance(List.of(turn),
-                                             node -> ((Turn2) node).isGameFinished() &&
-                                                     ((Turn2) node).isPlayerAlive())
+                                             node -> node.isGameFinished() && node.isPlayerAlive())
                        .orElseThrow(() -> new AssertionError("Eek!"))
                        .getDistance();
     }

@@ -30,7 +30,7 @@ public class Day16 implements AdventOfCodeSolution<Long> {
         mazeStart.setDistance(0);
 
         return Dijkstra.findShortestDistance(List.of(mazeStart),
-                                             node -> ((MazeStep) node).getCurrentPosition().equals(end))
+                                             node -> node.getCurrentPosition().equals(end))
                        .orElseThrow(() -> new AssertionError("Aak!"))
                        .getDistance();
     }
@@ -90,18 +90,10 @@ public class Day16 implements AdventOfCodeSolution<Long> {
             return currentPosition;
         }
 
-        public Set<Coordinate> steps() {
-            return steps;
-        }
-
         @Override
         public void printStateInformation() {
 
         }
-    }
-
-    private record State(Coordinate currentPoint, Direction direction, Set<Coordinate> visitedPoints,
-                         int currentScore) {
     }
 
     private int filledSeats(Grid<Character> grid) {

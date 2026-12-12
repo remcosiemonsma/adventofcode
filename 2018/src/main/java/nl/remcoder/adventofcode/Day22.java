@@ -60,11 +60,7 @@ public class Day22 implements BiAdventOfCodeSolution<Integer, Long> {
 
         STEP_MAP.put(new State(Coordinate.ORIGIN, Equipment.TORCH), start);
 
-        return Dijkstra.findShortestDistance(List.of(start), node -> {
-                           var step = (Step) node;
-                           return step.currentPosition.equals(target) &&
-                                  step.currentEquipment == Equipment.TORCH;
-                       })
+        return Dijkstra.findShortestDistance(List.of(start), node -> node.currentPosition.equals(target) && node.currentEquipment == Equipment.TORCH)
                        .map(Node::getDistance)
                        .orElseThrow(() -> new AssertionError("Eek!"));
     }
@@ -187,7 +183,7 @@ public class Day22 implements BiAdventOfCodeSolution<Integer, Long> {
             var newVisitedStates = new ArrayList<>(visitedStates);
             newVisitedStates.add(new State(newPosition, equipment));
             return STEP_MAP.computeIfAbsent(new State(newPosition, equipment),
-                                            state -> new Step(newPosition, target,
+                                            _ -> new Step(newPosition, target,
                                                               equipment, grid,
                                                               newVisitedStates));
         }
