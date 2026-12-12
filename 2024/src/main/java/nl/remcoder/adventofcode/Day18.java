@@ -80,6 +80,7 @@ public class Day18 implements BiAdventOfCodeSolution<Long, String> {
             foundSteps = new HashMap<>();
 
             start = new Step(Coordinate.ORIGIN, grid, foundSteps);
+            start.setDistance(0L);
         }
 
         return blocks.get(nextStepToBlock).x() + "," + blocks.get(nextStepToBlock).y();

@@ -81,9 +81,9 @@ public class Day10 implements AdventOfCodeSolution<Long> {
 
         private final List<List<Integer>> buttons;
 
-        private final Map<boolean[], MachineState> states;
+        private final Map<List<Boolean>, MachineState> states;
 
-        private MachineState(boolean[] state, boolean[] wantedState, int[] joltageRequirements, List<List<Integer>> buttons, Map<boolean[], MachineState> states) {
+        private MachineState(boolean[] state, boolean[] wantedState, int[] joltageRequirements, List<List<Integer>> buttons, Map<List<Boolean>, MachineState> states) {
             this.state = state;
             this.wantedState = wantedState;
             this.joltageRequirements = joltageRequirements;
@@ -100,8 +100,8 @@ public class Day10 implements AdventOfCodeSolution<Long> {
                 for (var toggle : button) {
                     newState[toggle] = !newState[toggle];
                 }
-                var nextState = states.computeIfAbsent(newState,
-                                                       state -> new MachineState(state, wantedState,
+                var nextState = states.computeIfAbsent(joltagesList(newState),
+                                                       _ -> new MachineState(newState, wantedState,
                                                                                  joltageRequirements, buttons, states));
 
                 nextStates.put(nextState, 1L);
@@ -232,6 +232,14 @@ public class Day10 implements AdventOfCodeSolution<Long> {
                 }
                 return remaining;
             }
+        }
+
+        private List<Boolean> joltagesList(boolean[] newState) {
+            var result = new ArrayList<Boolean>();
+            for (var joltage : newState) {
+                result.add(joltage);
+            }
+            return result;
         }
     }
 }
